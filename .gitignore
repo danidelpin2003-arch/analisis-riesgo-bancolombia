@@ -1,0 +1,12 @@
+# Datos originales y archivos de datos
+datos/
+*.xlsx
+*.csv
+
+# Entorno virtual y claves
+.venv/
+.env
+
+# Power BI: caché de datos y configuración local (se regeneran al abrir)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

@@ -1,0 +1,180 @@
+{
+  "name": "SemanticModel",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "es-CO",
+    "sourceQueryCulture": "es-CO",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Precios",
+        "columns": [
+          {
+            "name": "Ticker",
+            "dataType": "string",
+            "sourceColumn": "Ticker",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fecha",
+            "dataType": "dateTime",
+            "sourceColumn": "Fecha",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "Precio_Cierre",
+            "dataType": "double",
+            "sourceColumn": "Precio_Cierre",
+            "summarizeBy": "none",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00"
+          },
+          {
+            "name": "Volumen",
+            "dataType": "int64",
+            "sourceColumn": "Volumen",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Rentabilidad_Diaria",
+            "dataType": "double",
+            "sourceColumn": "Rentabilidad_Diaria",
+            "summarizeBy": "none",
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Maximo_Acumulado",
+            "dataType": "double",
+            "sourceColumn": "Maximo_Acumulado",
+            "summarizeBy": "none",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00"
+          },
+          {
+            "name": "Drawdown",
+            "dataType": "double",
+            "sourceColumn": "Drawdown",
+            "summarizeBy": "none",
+            "formatString": "0.0%;-0.0%;0.0%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Precios",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),\n    Hoja = Origen{[Item=\"Precios\", Kind=\"Sheet\"]}[Data],\n    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Encabezados, {\n        {\"Ticker\", type text}, {\"Fecha\", type date}, {\"Precio_Cierre\", type number},\n        {\"Volumen\", Int64.Type}, {\"Rentabilidad_Diaria\", type number},\n        {\"Maximo_Acumulado\", type number}, {\"Drawdown\", type number}})\nin\n    Tipos"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Precio",
+            "expression": "AVERAGE ( Precios[Precio_Cierre] )",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00"
+          },
+          {
+            "name": "Precio Ultimo",
+            "expression": "VAR UltimaFecha = MAX ( Precios[Fecha] )\nRETURN CALCULATE ( MAX ( Precios[Precio_Cierre] ), Precios[Fecha] = UltimaFecha )",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00"
+          },
+          {
+            "name": "Rentabilidad Periodo",
+            "expression": "VAR FechaIni = MIN ( Precios[Fecha] )\nVAR FechaFin = MAX ( Precios[Fecha] )\nVAR PrecioIni = CALCULATE ( MAX ( Precios[Precio_Cierre] ), Precios[Fecha] = FechaIni )\nVAR PrecioFin = CALCULATE ( MAX ( Precios[Precio_Cierre] ), Precios[Fecha] = FechaFin )\nRETURN DIVIDE ( PrecioFin, PrecioIni ) - 1",
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Volatilidad Anual",
+            "expression": "STDEV.S ( Precios[Rentabilidad_Diaria] ) * SQRT ( 252 )",
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Drawdown Diario",
+            "expression": "MIN ( Precios[Drawdown] )",
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Drawdown Maximo",
+            "expression": "MIN ( Precios[Drawdown] )",
+            "formatString": "0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Drawdown Actual",
+            "expression": "VAR UltimaFecha = MAX ( Precios[Fecha] )\nRETURN CALCULATE ( MIN ( Precios[Drawdown] ), Precios[Fecha] = UltimaFecha )",
+            "formatString": "0.0%;-0.0%;0.0%"
+          }
+        ]
+      },
+      {
+        "name": "Calendario",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Fecha",
+            "dataType": "dateTime",
+            "sourceColumn": "Fecha",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd",
+            "isKey": true
+          },
+          {
+            "name": "Año",
+            "dataType": "int64",
+            "sourceColumn": "Año",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MesNum",
+            "dataType": "int64",
+            "sourceColumn": "MesNum",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mes",
+            "dataType": "string",
+            "sourceColumn": "Mes",
+            "summarizeBy": "none",
+            "sortByColumn": "MesNum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendario",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Inicio = List.Min(Precios[Fecha]),\n    Fin = List.Max(Precios[Fecha]),\n    Dias = List.Dates(Inicio, Duration.Days(Fin - Inicio) + 1, #duration(1, 0, 0, 0)),\n    Tabla = Table.FromList(Dias, Splitter.SplitByNothing(), {\"Fecha\"}),\n    Tipo = Table.TransformColumnTypes(Tabla, {{\"Fecha\", type date}}),\n    ConAnio = Table.AddColumn(Tipo, \"Año\", each Date.Year([Fecha]), Int64.Type),\n    ConMesNum = Table.AddColumn(ConAnio, \"MesNum\", each Date.Month([Fecha]), Int64.Type),\n    ConMes = Table.AddColumn(ConMesNum, \"Mes\", each Date.ToText([Fecha], [Format=\"MMM\", Culture=\"es-CO\"]), type text)\nin\n    ConMes"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Precios_Calendario",
+        "fromTable": "Precios",
+        "fromColumn": "Fecha",
+        "toTable": "Calendario",
+        "toColumn": "Fecha"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "RutaExcel",
+        "kind": "m",
+        "expression": "\"C:\\Users\\USUARIO\\Proyectos\\Portafolio\\analisisbancolombia\\resultados\\riesgo_CIB.xlsx\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

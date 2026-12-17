@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Tablero_CIB"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "36a49ee5-5a1e-52c7-9b76-37d2b4178b9d"
+  }
+}

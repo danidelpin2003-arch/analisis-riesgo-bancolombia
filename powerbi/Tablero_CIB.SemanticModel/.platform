@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Tablero_CIB"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4b9bd249-f5c4-5ee3-8142-77141dca1b7c"
+  }
+}
